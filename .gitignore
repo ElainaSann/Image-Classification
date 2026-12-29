@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Local data and generated artifacts
+data/*.db
+data/*.db-journal
+data/*.db-wal
+backend/storage/datasets/*
+!backend/storage/datasets/.gitkeep
+backend/storage/models/*
+!backend/storage/models/.gitkeep
+backend/storage/checkpoints/*
+!backend/storage/checkpoints/.gitkeep
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment variables
+.env
+.env.local
