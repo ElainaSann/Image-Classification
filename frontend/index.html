@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisionLab — Image Classification AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <i data-lucide="scan-search"></i>
+        </div>
+        <span class="brand-name">VisionLab</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <button class="nav-item active" data-page="dashboard">
+          <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="datasets">
+          <i data-lucide="folder-open"></i><span>Datasets</span>
+        </button>
+        <button class="nav-item" data-page="training">
+          <i data-lucide="cpu"></i><span>Training</span>
+        </button>
+        <button class="nav-item" data-page="classification">
+          <i data-lucide="image"></i><span>Classification</span>
+        </button>
+        <button class="nav-item" data-page="models">
+          <i data-lucide="layers"></i><span>Models</span>
+        </button>
+        <button class="nav-item" data-page="history">
+          <i data-lucide="clock"></i><span>History</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <i data-lucide="settings"></i><span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span><span class="status-dot" id="sidebarServerDot"></span><span id="sidebarServerText">Checking...</span></span>
+        <span class="muted">PyTorch</span>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <h1 class="page-title" id="topbarTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="badge" id="topbarDeviceBadge">Device: —</span>
+          <span class="badge badge-accent" id="topbarActiveModelBadge">No active model</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard Page -->
+        <section class="page active" id="page-dashboard">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Overview</h2>
+              <p class="page-subtitle">System health, dataset metrics, and recent image classification activity.</p>
+            </div>
+            <button class="btn" id="btnRefreshDashboard">
+              <i data-lucide="refresh-cw"></i>Refresh
+            </button>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-cell">
+              <div class="stat-label">Total Datasets</div>
+              <div class="stat-value" id="statDatasets">0</div>
+              <div class="stat-meta">ImageFolder compatible</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">Trained Models</div>
+              <div class="stat-value" id="statModels">0</div>
+              <div class="stat-meta">Saved PyTorch checkpoints</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">Training Sessions</div>
+              <div class="stat-value" id="statSessions">0</div>
+              <div class="stat-meta">Recorded in SQLite</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">Last Trained Model</div>
+              <div class="stat-value" id="statLastModel" style="font-size:17px;">—</div>
+              <div class="stat-meta" id="statLastModelMeta">No model trained yet</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">System &amp; Compute Status</h3>
+                <span class="badge badge-success" id="dashServerBadge">Online</span>
+              </div>
+              <div class="kv-list" id="systemInfoList">
+                <div class="kv-row"><span class="kv-key">AI Engine</span><span class="kv-val">Loading...</span></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Recent Activity</h3>
+              </div>
+              <div class="activity-list" id="recentActivityList">
+                <div class="empty-state">No activity recorded yet.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Datasets Page -->
+        <section class="page" id="page-datasets">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Datasets</h2>
+              <p class="page-subtitle">Organize labeled image folders compatible with torchvision ImageFolder.</p>
+            </div>
+          </div>
+
+          <div class="grid-dataset">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Your Datasets</h3>
+              </div>
+              <form id="createDatasetForm" class="form-group">
+                <label class="form-label" for="newDatasetName">New Dataset Name</label>
+                <div class="inline-actions" style="flex-wrap:nowrap;">
+                  <input class="input" id="newDatasetName" placeholder="e.g. animals" required />
+                  <button class="btn btn-primary" type="submit">Create</button>
+                </div>
+              </form>
+              <div id="datasetList"></div>
+            </div>
+
+            <div class="panel" id="datasetDetailPanel">
+              <div class="empty-state">Select or create a dataset to manage classes and upload images.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Training Page -->
+        <section class="page" id="page-training">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Training</h2>
+              <p class="page-subtitle">Configure PyTorch training jobs and monitor epoch metrics in real time.</p>
+            </div>
+            <span class="badge" id="trainStatusBadge">Idle</span>
+          </div>
+
+          <div class="grid-sidebar">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Configuration</h3>
+              </div>
+              <form id="trainingForm">
+                <div class="form-group">
+                  <label class="form-label" for="trainDataset">Dataset</label>
+                  <select class="select" id="trainDataset" required></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="trainModelName">Model Name</label>
+                  <input class="input" id="trainModelName" placeholder="e.g. animals-mobilenet-v1" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="trainArchitecture">Architecture</label>
+                  <select class="select" id="trainArchitecture">
+                    <option value="mobilenet_v3_small">MobileNetV3 Small (Transfer Learning)</option>
+                    <option value="resnet18">ResNet18 (Transfer Learning)</option>
+                    <option value="custom_cnn">Custom CNN (From Scratch)</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="trainEpochs">Epochs</label>
+                    <input class="input" type="number" id="trainEpochs" value="10" min="1" max="200" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="trainBatchSize">Batch Size</label>
+                    <input class="input" type="number" id="trainBatchSize" value="16" min="1" max="256" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="trainLR">Learning Rate</label>
+                    <input class="input" type="number" id="trainLR" value="0.001" step="0.0001" min="0.00001" max="1" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="trainSplit">Train Split</label>
+                    <input class="input" type="number" id="trainSplit" value="0.8" step="0.05" min="0.5" max="0.95" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="trainImageSize">Image Size (px)</label>
+                    <select class="select" id="trainImageSize">
+                      <option value="128">128 x 128</option>
+                      <option value="160">160 x 160</option>
+                      <option value="224" selected>224 x 224</option>
+                      <option value="256">256 x 256</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="trainOptimizer">Optimizer</label>
+                    <select class="select" id="trainOptimizer">
+                      <option value="adam">Adam</option>
+                      <option value="sgd">SGD</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Loss Function</label>
+                  <input class="input" value="CrossEntropyLoss" disabled />
+                </div>
+                <div class="form-group">
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="trainEarlyStopping" checked />
+                    <span>Enable early stopping (patience 4)</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="trainPretrained" checked />
+                    <span>Use pretrained weights (transfer learning)</span>
+                  </label>
+                </div>
+                <div class="inline-actions" style="margin-top:16px;">
+                  <button class="btn btn-primary" type="submit" id="btnStartTraining" style="flex:1;">
+                    <i data-lucide="play"></i>Start Training
+                  </button>
+                  <button class="btn btn-danger" type="button" id="btnStopTraining" disabled>
+                    <i data-lucide="square"></i>Stop
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div>
+              <div class="panel">
+                <div class="panel-header">
+                  <h3 class="panel-title">Live Monitor</h3>
+                  <span class="muted" id="trainElapsed">0.0s</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="trainProgressBar"></div>
+                </div>
+                <p class="page-subtitle" id="trainStatusMessage" style="margin-top:8px;">Ready to train.</p>
+
+                <div class="metrics-row">
+                  <div class="metric-box">
+                    <div class="label">Epoch</div>
+                    <div class="val" id="metricEpoch">0 / 0</div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="label">Train Loss</div>
+                    <div class="val" id="metricTrainLoss">—</div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="label">Val Loss</div>
+                    <div class="val" id="metricValLoss">—</div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="label">Val Accuracy</div>
+                    <div class="val" id="metricValAcc">—</div>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="chart-box">
+                    <div class="chart-header">
+                      <span>Loss Curve</span>
+                      <div class="chart-legend">
+                        <span><span class="legend-dot" style="background:#6d5bd0;"></span>Train</span>
+                        <span><span class="legend-dot" style="background:#111827;"></span>Val</span>
+                      </div>
+                    </div>
+                    <canvas class="chart-canvas" id="lossChart" width="460" height="200"></canvas>
+                  </div>
+                  <div class="chart-box">
+                    <div class="chart-header">
+                      <span>Accuracy Curve (%)</span>
+                      <div class="chart-legend">
+                        <span><span class="legend-dot" style="background:#6d5bd0;"></span>Train</span>
+                        <span><span class="legend-dot" style="background:#15803d;"></span>Val</span>
+                      </div>
+                    </div>
+                    <canvas class="chart-canvas" id="accChart" width="460" height="200"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Classification Page -->
+        <section class="page" id="page-classification">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Image Classification</h2>
+              <p class="page-subtitle">Run inference using a saved PyTorch checkpoint on any new image.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Input Image</h3>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="classifyModelSelect">Model</label>
+                <select class="select" id="classifyModelSelect"></select>
+              </div>
+
+              <div class="dropzone" id="classifyDropzone">
+                <div class="dropzone-icon"><i data-lucide="upload-cloud" style="width:28px;height:28px;"></i></div>
+                <div class="dropzone-text">Drop an image here or click to browse</div>
+                <div class="dropzone-hint">Supports JPG, JPEG, PNG, and WEBP (max 15 MB)</div>
+                <input type="file" id="classifyFileInput" accept=".jpg,.jpeg,.png,.webp" hidden />
+              </div>
+
+              <div class="preview-frame" id="classifyPreview" style="display:none;">
+                <img id="classifyPreviewImg" alt="Selected image preview" />
+              </div>
+
+              <div class="inline-actions" style="margin-top:16px;">
+                <button class="btn btn-primary" id="btnClassify" disabled>
+                  <i data-lucide="sparkles"></i>Classify Image
+                </button>
+                <button class="btn" id="btnClearClassify" type="button">Clear</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Prediction Result</h3>
+                <span class="muted" id="classifyTiming"></span>
+              </div>
+              <div id="classifyResult">
+                <div class="empty-state">Upload an image and click Classify Image to see predictions.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Models Page -->
+        <section class="page" id="page-models">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Models</h2>
+              <p class="page-subtitle">Manage saved PyTorch state_dict checkpoints and select the active classifier.</p>
+            </div>
+            <button class="btn" id="btnRefreshModels"><i data-lucide="refresh-cw"></i>Refresh</button>
+          </div>
+
+          <div class="panel">
+            <div class="table-wrap" id="modelsTableWrap">
+              <div class="empty-state">No trained models yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- History Page -->
+        <section class="page" id="page-history">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Training History</h2>
+              <p class="page-subtitle">Complete log of past training runs persisted in SQLite.</p>
+            </div>
+            <button class="btn" id="btnRefreshHistory"><i data-lucide="refresh-cw"></i>Refresh</button>
+          </div>
+
+          <div class="panel">
+            <div class="table-wrap" id="historyTableWrap">
+              <div class="empty-state">No training sessions recorded yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Page -->
+        <section class="page" id="page-settings">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Settings</h2>
+              <p class="page-subtitle">Configure default device preference, upload limits, and training behavior.</p>
+            </div>
+          </div>
+
+          <div class="panel" style="max-width:640px;">
+            <form id="settingsForm">
+              <div class="form-group">
+                <label class="form-label" for="settingDevice">Compute Device Preference</label>
+                <select class="select" id="settingDevice">
+                  <option value="auto">Automatic (Use CUDA if available, otherwise CPU)</option>
+                  <option value="cpu">CPU Only</option>
+                  <option value="cuda">CUDA GPU (fallback to CPU if unavailable)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="settingMaxUpload">Max Upload Size (MB)</label>
+                <input class="input" type="number" id="settingMaxUpload" min="1" max="100" value="15" />
+              </div>
+              <div class="form-group">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="settingAutoActivate" checked />
+                  <span>Automatically activate newly trained models for classification</span>
+                </label>
+              </div>
+              <button class="btn btn-primary" type="submit">Save Settings</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/datasets.js"></script>
+  <script src="/js/training.js"></script>
+  <script src="/js/classification.js"></script>
+  <script src="/js/models.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
